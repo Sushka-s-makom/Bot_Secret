@@ -1,0 +1,33 @@
+# Секреты — никогда не коммитить
+.env
+
+# База данных и медиа
+*.db
+sessions/
+disabled_sessions/
+media/
+local_cache.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Telethon сессии
+*.session
+*.session-journal
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
