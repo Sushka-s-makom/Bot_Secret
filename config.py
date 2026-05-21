@@ -24,24 +24,3 @@ PROXY_URL: str | None = os.environ.get("PROXY_URL") or None
 
 # GitHub repo URL shown in /full_privacy (optional)
 GITHUB_REPO_URL: str = os.environ.get("GITHUB_REPO_URL", "")
-
-
-def get_telethon_proxy() -> dict | None:
-    """Parse PROXY_URL into a dict Telethon understands."""
-    if not PROXY_URL:
-        return None
-    p = urlparse(PROXY_URL)
-    scheme = p.scheme.lower()
-    proxy_type = {
-        "socks5": socks.SOCKS5,
-        "socks4": socks.SOCKS4,
-        "http":   socks.HTTP,
-    }.get(scheme, socks.SOCKS5)
-    return {
-        "proxy_type": proxy_type,
-        "addr":       p.hostname,
-        "port":       p.port,
-        "username":   p.username or None,
-        "password":   p.password or None,
-        "rdns":       True,
-    }
