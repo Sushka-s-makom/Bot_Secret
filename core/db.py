@@ -237,3 +237,15 @@ async def delete_expired() -> list[str]:
         await db.execute("DELETE FROM messages WHERE expires_at <= ?", (now,))
         await db.commit()
     return [r["file_path"] for r in rows if r["file_path"]]
+
+async def delete_expired() -> list[str]:
+    now = _now().isoformat()
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+            "SELECT file_path FROM messages WHERE expires_at <= ?", (now,)
+        ) as cursor:
+            rows = await cursor.fetchall()
+        await db.execute("DELETE FROM messages WHERE expires_at <= ?", (now,))
+        await db.commit()
+    return [r["file_path"] for r in rows if r["file_path"]]
