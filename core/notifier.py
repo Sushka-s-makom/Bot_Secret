@@ -71,3 +71,30 @@ _TYPE_LABEL = {
     "sticker":          "Стикер",
     "text":             "Текст",
 }
+
+def _build_caption(row: dict, header: str, icon: str) -> str:
+    ct = row.get("content_type", "text")
+    type_icon = _TYPE_ICON.get(ct, "📄")
+    type_label = _TYPE_LABEL.get(ct, ct)
+
+    lines = [f"{icon} <b>{header}</b>", ""]
+
+    sender_id = row.get("sender_id")
+    sender_line = _format_sender(row)
+    if sender_id:
+        sender_line += f" · <code>{sender_id}</code>"
+    lines.append(f"👤 <b>Автор:</b> {sender_line}")
+
+    if row.get("chat_id"):
+        lines.append(f"💬 <b>Чат:</b> {_format_chat(row)}")
+
+    lines.append(f"🕐 <b>Время:</b> {_format_time(row['sent_at'])}")
+    lines.append(f"{type_icon} <b>Тип:</b> {type_label}")
+
+    if row.get("text"):
+        text = row["text"]
+        if len(text) > 300:
+            text = text[:297] + "…"
+        lines.append(f"\n✏️ {text}")
+
+    return "\n".join(lines)
