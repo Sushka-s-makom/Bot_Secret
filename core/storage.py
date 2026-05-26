@@ -25,3 +25,10 @@ async def download_media(client, message, owner_id: int) -> str | None:
     except Exception as e:
         logger.warning("Media download failed (msg_id=%s): %s", message.id, e, exc_info=True)
         return None
+def remove_file(path: str) -> None:
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        logger.warning("Could not remove file %s: %s", path, e)
