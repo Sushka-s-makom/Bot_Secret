@@ -48,3 +48,26 @@ def _format_chat(row: dict) -> str:
     if title and str(title) != str(chat_id):
         return f"{title} (<code>{chat_id}</code>)"
     return f"<code>{chat_id}</code>"
+_TYPE_ICON = {
+    "photo":            "📷",
+    "view_once_photo":  "👁",
+    "video":            "🎥",
+    "view_once_video":  "👁",
+    "voice":            "🎤",
+    "audio":            "🎵",
+    "document":         "📎",
+    "sticker":          "🎭",
+    "text":             "💬",
+}
+
+_TYPE_LABEL = {
+    "photo":            "Фото",
+    "view_once_photo":  "Исчезающее фото",
+    "video":            "Видео",
+    "view_once_video":  "Исчезающее видео",
+    "voice":            "Голосовое",
+    "audio":            "Аудио",
+    "document":         "Файл",
+    "sticker":          "Стикер",
+    "text":             "Текст",
+}
