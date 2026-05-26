@@ -25,3 +25,26 @@ def _get_bot(token: str) -> Bot:
             session=_make_session(),
         )
     return _bot_cache[token]
+def _format_sender(row: dict) -> str:
+    first = row.get("sender_first_name") or ""
+    last = row.get("sender_last_name") or ""
+    name = f"{first} {last}".strip() or "Неизвестный"
+    if row.get("sender_username"):
+        name += f" · @{row['sender_username']}"
+    return name
+
+def _format_time(iso: str) -> str:
+    try:
+        dt = datetime.fromisoformat(iso)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.strftime("%d.%m.%Y в %H:%M UTC")
+    except Exception:
+        return iso
+
+def _format_chat(row: dict) -> str:
+    title = row.get("chat_title")
+    chat_id = row.get("chat_id")
+    if title and str(title) != str(chat_id):
+        return f"{title} (<code>{chat_id}</code>)"
+    return f"<code>{chat_id}</code>"
