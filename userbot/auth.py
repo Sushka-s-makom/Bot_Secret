@@ -52,3 +52,22 @@ class AuthManager:
             except Exception:
                 pass
             del self._pending[tg_user_id]
+async def verify_code(self, tg_user_id: int, code: str) -> None:
+    pending = self._pending[tg_user_id]
+    await pending["client"].sign_in(
+        phone=pending["phone"],
+        code=code,
+        phone_code_hash=pending["phone_code_hash"],
+    )
+    await self._finalize(tg_user_id, pending["phone"])
+
+async def verify_2fa(self, tg_user_id: int, password: str) -> None:
+    pending = self._pending[tg_user_id]
+    await pending["client"].sign_in(password=password)
+    await self._finalize(tg_user_id, pending["phone"])
+
+async def _finalize(self, tg_user_id: int, phone: str) -> None:
+    client = self._pending[tg_user_id]["client"]
+    session_string = StringSession.save(client.session)
+    await db.update_user(tg_user_id, phone=phone, session_string=session_string)
+    del self._pending[tg_user_id]
