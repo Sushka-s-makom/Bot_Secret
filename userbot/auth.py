@@ -1,0 +1,54 @@
+import logging
+from telethon import TelegramClient
+from telethon.sessions import StringSession
+from config import API_ID, API_HASH, get_telethon_proxy
+from core import db
+
+logger = logging.getLogger(__name__)
+
+class AuthManager:
+    def __init__(self) -> None:
+        # tg_user_id -> {client, phone, phone_code_hash}
+        self._pending: dict[int, dict] = {}
+
+    async def request_code(self, tg_user_id: int, phone: str) -> dict:
+        await self.cancel(tg_user_id)
+
+        client = TelegramClient(
+            StringSession(), API_ID, API_HASH,
+            proxy=get_telethon_proxy(),
+        )
+        await client.connect()
+
+        try:
+            sent = await client.send_code_request(phone)
+        except Exception:
+            await client.disconnect()
+            raise
+
+        self._pending[tg_user_id] = {
+            "client": client,
+            "phone": phone,
+            "phone_code_hash": sent.phone_code_hash,
+        }
+        code_type = sent.type.__class__.__name__
+        logger.info(
+            "OTP requested for user %s (phone=%s, type=%s, timeout=%s)",
+            tg_user_id,
+            phone,
+            code_type,
+            getattr(sent, "timeout", None),
+        )
+        return {
+            "type": code_type,
+            "timeout": getattr(sent, "timeout", None),
+            "next_type": sent.next_type.__class__.__name__ if sent.next_type else None,
+        }
+
+    async def cancel(self, tg_user_id: int) -> None:
+        if tg_user_id in self._pending:
+            try:
+                await self._pending[tg_user_id]["client"].disconnect()
+            except Exception:
+                pass
+            del self._pending[tg_user_id]
