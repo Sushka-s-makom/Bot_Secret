@@ -141,3 +141,10 @@ async def _send(bot_token: str, service_chat_id: int, row: dict, header: str, ic
         logger.info("Notification sent (text-only) to chat %s", service_chat_id)
     except Exception as e:
         logger.error("Failed to send notification to chat %s: %s", service_chat_id, e, exc_info=True)
+
+async def notify_view_once(bot_token: str, service_chat_id: int, row: dict) -> None:
+    """Immediate alert when a view-once message is received."""
+    await _send(bot_token, service_chat_id, row, header="Исчезающее сообщение перехвачено", icon="👁")
+
+async def notify_deleted(bot_token: str, service_chat_id: int, row: dict) -> None:
+    await _send(bot_token, service_chat_id, row, header="Сообщение удалено", icon="🗑")
