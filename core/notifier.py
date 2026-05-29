@@ -98,3 +98,46 @@ def _build_caption(row: dict, header: str, icon: str) -> str:
         lines.append(f"\n✏️ {text}")
 
     return "\n".join(lines)
+
+from aiogram.types import FSInputFile
+
+async def _send(bot_token: str, service_chat_id: int, row: dict, header: str, icon: str) -> None:
+    bot = _get_bot(bot_token)
+    caption = _build_caption(row, header, icon)
+    file_path = row.get("file_path")
+    content_type = row.get("content_type", "text")
+
+    logger.info(
+        "notify: chat=%s header=%r content_type=%s file=%s exists=%s",
+        service_chat_id, header, content_type, file_path,
+        os.path.exists(file_path) if file_path else "N/A",
+    )
+
+    media_caption = caption if len(caption) <= 1024 else caption[:1021] + "…"
+
+    if file_path and os.path.exists(file_path):
+        try:
+            f = FSInputFile(file_path)
+            if content_type in ("photo", "view_once_photo"):
+                await bot.send_photo(chat_id=service_chat_id, photo=f, caption=media_caption)
+            elif content_type in ("video", "view_once_video"):
+                await bot.send_video(chat_id=service_chat_id, video=f, caption=media_caption)
+            elif content_type == "voice":
+                await bot.send_voice(chat_id=service_chat_id, voice=f, caption=media_caption)
+            elif content_type == "audio":
+                await bot.send_audio(chat_id=service_chat_id, audio=f, caption=media_caption)
+            else:
+                await bot.send_document(chat_id=service_chat_id, document=f, caption=media_caption)
+            logger.info("Notification sent (with media) to chat %s", service_chat_id)
+            return
+        except Exception as e:
+            logger.warning(
+                "Could not send media (content_type=%s file=%s): %s — falling back to text",
+                content_type, file_path, e,
+            )
+
+    try:
+        await bot.send_message(chat_id=service_chat_id, text=caption)
+        logger.info("Notification sent (text-only) to chat %s", service_chat_id)
+    except Exception as e:
+        logger.error("Failed to send notification to chat %s: %s", service_chat_id, e, exc_info=True)
