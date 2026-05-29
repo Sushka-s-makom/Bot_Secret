@@ -71,3 +71,27 @@ async def _finalize(self, tg_user_id: int, phone: str) -> None:
     session_string = StringSession.save(client.session)
     await db.update_user(tg_user_id, phone=phone, session_string=session_string)
     del self._pending[tg_user_id]
+async def auth_via_string_session(self, tg_user_id: int, session_string: str) -> None:
+    await self.cancel(tg_user_id)
+
+    client = TelegramClient(
+        StringSession(session_string), API_ID, API_HASH,
+        proxy=get_telethon_proxy(),
+    )
+    await client.connect()
+
+    try:
+        if not await client.is_user_authorized():
+            raise ValueError("Сессия недействительна или устарела.")
+        me = await client.get_me()
+        if getattr(me, "bot", False):
+            raise ValueError(
+                "Это StringSession бота. Нужна сессия пользовательского аккаунта, "
+                "полученная через вход по номеру телефона."
+            )
+        await db.upsert_user(me.id)
+        await db.update_user(me.id, session_string=session_string)
+        logger.info("User %s authenticated via StringSession", me.id)
+    except Exception:
+        await client.disconnect()
+        raise
