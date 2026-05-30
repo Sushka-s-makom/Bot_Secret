@@ -98,3 +98,24 @@ async def _prepare_client(
         logger.warning("get_dialogs failed for user %s: %s", tg_user_id, e)
 
     return client
+
+async def stop_user(self, tg_user_id: int) -> None:
+    if tg_user_id in self._clients:
+        client = self._clients[tg_user_id]
+        try:
+            await client.disconnect()
+        except Exception:
+            pass
+        del self._clients[tg_user_id]
+        await db.update_user(tg_user_id, is_active=0)
+
+async def stop_all(self) -> None:
+    for client in self._clients.values():
+        try:
+            await client.disconnect()
+        except Exception:
+            pass
+    self._clients.clear()
+
+def get_client(self, tg_user_id: int) -> TelegramClient | None:
+    return self._clients.get(tg_user_id)
