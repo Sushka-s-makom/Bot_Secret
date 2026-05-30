@@ -18,3 +18,41 @@ class UserBotManager:
 
     def running_count(self) -> int:
         return len(self._clients)
+async def start_user(
+    self,
+    tg_user_id: int,
+    client: TelegramClient | None = None,
+) -> bool:
+    if tg_user_id in self._clients:
+        logger.debug("Userbot already running for user %s", tg_user_id)
+        return True
+
+    prepared = await self._prepare_client(tg_user_id, client)
+    if prepared is None:
+        return False
+
+    self._clients[tg_user_id] = prepared
+    await db.update_user(tg_user_id, is_active=1)
+    return True
+
+async def replace_user(
+    self,
+    tg_user_id: int,
+    client: TelegramClient | None = None,
+) -> bool:
+    prepared = await self._prepare_client(tg_user_id, client)
+    if prepared is None:
+        return False
+
+    old_client = self._clients.get(tg_user_id)
+    self._clients[tg_user_id] = prepared
+    await db.update_user(tg_user_id, is_active=1)
+
+    if old_client and old_client is not prepared:
+        try:
+            await old_client.disconnect()
+        except Exception:
+            pass
+
+    logger.info("Userbot session replaced for user %s", tg_user_id)
+    return True
