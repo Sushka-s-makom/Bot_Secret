@@ -56,3 +56,45 @@ async def replace_user(
 
     logger.info("Userbot session replaced for user %s", tg_user_id)
     return True
+
+
+async def _prepare_client(
+        self,
+        tg_user_id: int,
+        client: TelegramClient | None = None,
+) -> TelegramClient | None:
+    if client is None:
+        user = await db.get_user(tg_user_id)
+        if user and user.get("session_string"):
+            session = StringSession(user["session_string"])
+        else:
+            session = str(SESSIONS_DIR / str(tg_user_id))
+        client = TelegramClient(session, API_ID, API_HASH, proxy=get_telethon_proxy())
+        try:
+            await client.connect()
+        except Exception as e:
+            logger.error("Connection failed for user %s: %s", tg_user_id, e)
+            return None
+
+    try:
+        if not await client.is_user_authorized():
+            logger.warning("Session expired for user %s — marking inactive", tg_user_id)
+            await db.update_user(tg_user_id, is_active=0)
+            await client.disconnect()
+            return None
+    except Exception as e:
+        logger.error("Auth check failed for user %s: %s", tg_user_id, e)
+        return None
+
+    register_handlers(client, tg_user_id)
+
+    try:
+        dialogs = await client.get_dialogs(limit=None)
+        logger.info(
+            "Userbot started for user %s — subscribed to %d chat(s)",
+            tg_user_id, len(dialogs),
+        )
+    except Exception as e:
+        logger.warning("get_dialogs failed for user %s: %s", tg_user_id, e)
+
+    return client
