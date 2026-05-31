@@ -79,7 +79,7 @@ async def cmd_session(message: Message, state: FSMContext, **data) -> None:
         "Этот способ безопаснее: код вводишь в терминале на <b>своём компьютере</b>, "
         "а не в боте.\n\n"
         "Запусти скрипт локально:\n"
-        "<code>python gen_session.py</code>\n\n"
+        "<code>python scripts/gen_session.py</code>\n\n"
         "Он попросит номер и код прямо в терминале, "
         "затем выведет длинную строку — вставь её сюда:"
     )
@@ -277,13 +277,14 @@ async def _send_privacy_files(
     deleted_from_server: bool,
 ) -> None:
     root = Path(__file__).parent.parent.parent
+    scripts_dir = root / "scripts"
 
     agent_file = BufferedInputFile(
-        (root / "local_agent.py").read_bytes(),
+        (scripts_dir / "local_agent.py").read_bytes(),
         filename="local_agent.py",
     )
     gen_file = BufferedInputFile(
-        (root / "gen_session_standalone.py").read_bytes(),
+        (scripts_dir / "gen_session_standalone.py").read_bytes(),
         filename="gen_session_standalone.py",
     )
 
@@ -292,7 +293,7 @@ async def _send_privacy_files(
         "API_ID=\n"
         "API_HASH=\n"
         "\n"
-        "# Запусти gen_session_standalone.py — он выведет эту строку\n"
+        "# Запусти scripts/gen_session_standalone.py — он выведет эту строку\n"
         "SESSION_STRING=\n"
         "\n"
         "# Уже заполнено:\n"
@@ -317,9 +318,9 @@ async def _send_privacy_files(
         "<b>Порядок действий:</b>\n"
         "① Открой <code>.env</code> — заполни API_ID и API_HASH "
         "(получить на <a href='https://my.telegram.org'>my.telegram.org</a> → App configuration)\n"
-        "② Запусти <code>gen_session_standalone.py</code> — получишь SESSION_STRING\n"
+        "② Запусти <code>python scripts/gen_session_standalone.py</code> — получишь SESSION_STRING\n"
         "③ Вставь SESSION_STRING в <code>.env</code>\n"
-        "④ Запусти <code>local_agent.py</code> — мониторинг работает локально\n\n"
+        "④ Запусти <code>python scripts/local_agent.py</code> — мониторинг работает локально\n\n"
         "<b>Установка зависимостей:</b>\n"
         "<code>pip install telethon aiosqlite aiogram aiohttp-socks PySocks python-dotenv</code>",
         disable_web_page_preview=True,
@@ -355,7 +356,7 @@ async def process_session_string(message: Message, state: FSMContext, **data) ->
     except Exception as e:
         await message.answer(
             f"❌ Не удалось подключиться: <code>{e}</code>\n\n"
-            "Попробуй сгенерировать новую строку через <code>python gen_session.py</code>"
+            "Попробуй сгенерировать новую строку через <code>python scripts/gen_session.py</code>"
         )
         return
 

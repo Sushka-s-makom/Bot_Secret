@@ -67,7 +67,7 @@ SERVICE_CHAT_ID=123456789   # твой Telegram ID — узнать у @userinfo
 ### 5. Получи StringSession
 
 ```bash
-python gen_session_standalone.py
+python scripts/gen_session_standalone.py
 ```
 
 Скрипт спросит номер телефона и код прямо в терминале. Никуда не отправляет — всё напрямую между твоим компьютером и Telegram.
@@ -80,7 +80,7 @@ SESSION_STRING=1BVtsOKABu...длинная строка...
 ### 6. Запусти
 
 ```bash
-python local_agent.py
+python scripts/local_agent.py
 ```
 
 Мониторинг запущен. Сессия, медиафайлы и кэш — только на твоей машине.
@@ -90,7 +90,7 @@ python local_agent.py
 **screen / tmux:**
 ```bash
 screen -S agent
-python local_agent.py
+python scripts/local_agent.py
 # Ctrl+A, D — отсоединиться
 ```
 
@@ -102,7 +102,7 @@ After=network.target
 
 [Service]
 WorkingDirectory=/path/to/bot
-ExecStart=/usr/bin/python3 local_agent.py
+ExecStart=/usr/bin/python3 scripts/local_agent.py
 Restart=always
 
 [Install]
@@ -194,9 +194,9 @@ userbot/
   manager.py        — жизненный цикл Telethon клиентов
   handlers.py       — NewMessage / MessageDeleted события
 
-local_agent.py              — автономный локальный агент (full privacy)
-gen_session_standalone.py   — генератор StringSession (без зависимостей проекта)
-gen_session.py              — генератор для self-hosting (использует config.py)
+scripts/local_agent.py      — автономный локальный агент (full privacy)
+scripts/gen_session_standalone.py — генератор StringSession (без зависимостей проекта)
+scripts/gen_session.py      — генератор для self-hosting (использует config.py)
 main.py                     — точка входа для сервера
 config.py                   — конфигурация из .env
 ```

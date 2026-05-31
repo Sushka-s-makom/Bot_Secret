@@ -3,7 +3,7 @@ local_agent.py — полностью локальный агент монито
 
 Запусти на своей машине:
     pip install telethon aiosqlite aiogram aiohttp-socks PySocks python-dotenv
-    python local_agent.py
+    python scripts/local_agent.py
 
 Сессия Telegram, медиафайлы и кэш сообщений хранятся ТОЛЬКО на твоей машине.
 Центральный сервер не участвует ни в каком шаге.
@@ -24,12 +24,12 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.types import FSInputFile
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 # ── конфиг (читается из .env) ──────────────────────────────────────────
 API_ID          = int(os.environ["API_ID"])
 API_HASH        = os.environ["API_HASH"]
-SESSION_STRING  = os.environ["SESSION_STRING"]   # из gen_session.py
+SESSION_STRING  = os.environ["SESSION_STRING"]   # из scripts/gen_session.py
 BOT_TOKEN       = os.environ["BOT_TOKEN"]         # токен бота уведомлений
 SERVICE_CHAT_ID = int(os.environ["SERVICE_CHAT_ID"])
 PROXY_URL       = os.environ.get("PROXY_URL") or None
@@ -301,7 +301,7 @@ async def main() -> None:
     await client.connect()
 
     if not await client.is_user_authorized():
-        logger.error("Сессия недействительна. Сгенерируй новую: python gen_session.py")
+        logger.error("Сессия недействительна. Сгенерируй новую: python scripts/gen_session.py")
         return
 
     me = await client.get_me()

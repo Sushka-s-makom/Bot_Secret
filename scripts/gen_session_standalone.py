@@ -3,7 +3,7 @@ gen_session_standalone.py — генератор StringSession.
 
 Запусти на своём компьютере ОДИН РАЗ:
     pip install telethon python-dotenv
-    python gen_session_standalone.py
+    python scripts/gen_session_standalone.py
 
 Скрипт попросит номер телефона и код прямо в терминале,
 затем выведет SESSION_STRING — вставь её в .env файл.
@@ -13,11 +13,12 @@ gen_session_standalone.py — генератор StringSession.
 """
 
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from telethon.sync import TelegramClient
 from telethon.sessions import StringSession
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 API_ID   = os.environ.get("API_ID")
 API_HASH = os.environ.get("API_HASH")

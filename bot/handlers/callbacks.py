@@ -93,7 +93,7 @@ async def cb_auth_session(call: CallbackQuery, state: FSMContext, **data) -> Non
         "Этот способ безопаснее: код вводишь в терминале на <b>своём компьютере</b>, "
         "а не в боте.\n\n"
         "Запусти скрипт локально:\n"
-        "<code>python gen_session.py</code>\n\n"
+        "<code>python scripts/gen_session.py</code>\n\n"
         "Он попросит номер и код прямо в терминале, "
         "затем выведет длинную строку — вставь её сюда:"
     )
@@ -289,4 +289,3 @@ async def cb_chats_clear(call: CallbackQuery) -> None:
         reply_markup=kb_chats(False),
     )
     await call.answer("Сброшено")
-
